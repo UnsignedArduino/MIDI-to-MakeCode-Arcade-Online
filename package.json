@@ -5,13 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
     "lint": "biome check .",
     "format": "biome check --write .",
     "ci:lint": "biome ci .",
-    "preview": "vite preview"
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
+    "bootstrap": "^5.3.9",
+    "pyodide": "^314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -25,6 +28,7 @@
     "@vitejs/devtools-vite": "^0.9.2",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "~6.0.3",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "wrangler": "^4.173.1"
   }
 }
