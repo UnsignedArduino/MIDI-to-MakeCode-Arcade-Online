@@ -1,6 +1,7 @@
 {
   "name": "midi-to-makecode-arcade-online",
   "private": true,
+  "packageManager": "pnpm@12.30.0",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
