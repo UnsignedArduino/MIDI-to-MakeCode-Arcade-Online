@@ -1,6 +1,13 @@
 import * as React from "react";
-import { Console, type ConsoleHandle } from "@/components/Console.tsx";
 import { Link } from "@/components/Link.tsx";
+import {
+  type ConsoleHandle,
+  PyodideConsole,
+} from "@/components/PyodideConsole/Console.tsx";
+import {
+  PyodideConsoleClearButton,
+  PyodideConsoleCopyAllButton,
+} from "@/components/PyodideConsole/Controls.tsx";
 import { pyodideWorker } from "@/pyodideWorker.ts";
 
 export const Status = {
@@ -82,9 +89,21 @@ function App() {
           <div className="row mb-3">
             <div className="col">
               <div className="card">
-                <div className="card-header">Console (stdout + stderr)</div>
+                <div className="card-header d-flex justify-content-between align-items-center">
+                  <span>Console (Pyodide stdout + stderr)</span>
+                  <span>
+                    <PyodideConsoleCopyAllButton
+                      className="btn btn-sm btn-outline-secondary me-2"
+                      consoleRef={consoleRef}
+                    />
+                    <PyodideConsoleClearButton
+                      className="btn btn-sm btn-outline-secondary"
+                      consoleRef={consoleRef}
+                    />
+                  </span>
+                </div>
                 <div className="card-body">
-                  <Console ref={consoleRef} />
+                  <PyodideConsole ref={consoleRef} />
                 </div>
               </div>
             </div>
