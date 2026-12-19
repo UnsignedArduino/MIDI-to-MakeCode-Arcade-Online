@@ -1,4 +1,5 @@
 import * as React from "react";
+import { CopyButton } from "@/components/CopyButton.tsx";
 import { Link } from "@/components/Link.tsx";
 import {
   type ConsoleHandle,
@@ -10,12 +11,12 @@ import {
 } from "@/components/PyodideConsole/Controls.tsx";
 import { pyodideWorker } from "@/pyodideWorker.ts";
 
-export const Status = {
+const Status = {
   Loading: "loading",
   Ready: "ready",
 } as const;
 
-export type Status = (typeof Status)[keyof typeof Status];
+type Status = (typeof Status)[keyof typeof Status];
 
 function App() {
   const [status, setStatus] = React.useState<Status>(Status.Loading);
@@ -77,13 +78,118 @@ function App() {
         <div className="container px-0">
           <div className="row mb-3">
             <div className="col">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={testPyodide}
-              >
-                Test
-              </button>
+              <div className="card">
+                <div className="card-header">Input</div>
+                <div className="card-body">
+                  <div>
+                    <label htmlFor="Convert-MIDI-Input" className="form-label">
+                      MIDI file
+                    </label>
+                    <input
+                      className="form-control"
+                      type="file"
+                      id="Convert-MIDI-Input"
+                      accept=".mid,.midi,audio/midi"
+                      required
+                    />
+                  </div>
+                  <div className="mt-3">
+                    <label
+                      htmlFor="Convert-InstrumentParameters-Input"
+                      className="form-label"
+                    >
+                      Instrument parameters file (optional)
+                    </label>
+                    <input
+                      className="form-control"
+                      type="file"
+                      id="Convert-InstrumentParameters-Input"
+                      accept=".yaml,.yml"
+                    />
+                    <div className="form-text">
+                      Leave blank to use the bundled general instrument
+                      parameter file.
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <label
+                      className="form-label"
+                      htmlFor="Convert-OutputFormat-Select"
+                    >
+                      Output format
+                    </label>
+                    <select
+                      className="form-select"
+                      id="Convert-OutputFormat-Select"
+                    >
+                      <option selected value="1">
+                        hex - just the hex`...` literal
+                      </option>
+                      <option value="2">
+                        code - a statement that plays the song
+                      </option>
+                      <option value="3">
+                        code_extra - constants for Song-Visualizer
+                      </option>
+                    </select>
+                  </div>
+                  <div className="form-check mt-3">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      value=""
+                      id="Convert-Verbose-Input"
+                    />
+                    <label
+                      className="form-check-label"
+                      htmlFor="Convert-Verbose-Input"
+                    >
+                      Verbose logging
+                    </label>
+                  </div>
+                  <div className="d-grid mt-3">
+                    <button className="btn btn-primary" type="button">
+                      Convert
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="row mb-3">
+            <div className="col">
+              <div className="card">
+                <div className="card-header d-flex justify-content-between align-items-center">
+                  <span>Output</span>
+                  <span>
+                    <CopyButton
+                      text={""}
+                      className="btn btn-sm btn-outline-secondary"
+                    >
+                      Copy all
+                    </CopyButton>
+                  </span>
+                </div>
+                <div className="card-body">
+                  <div>
+                    <label
+                      htmlFor="Convert-Code-Output"
+                      className="form-label"
+                      hidden
+                      aria-hidden
+                    >
+                      Output code
+                    </label>
+                    <textarea
+                      className="form-control font-monospace"
+                      id="Convert-Code-Output"
+                      rows={10}
+                      readOnly
+                      placeholder="Converted code will appear here. Paste it into a MakeCode Arcade project's JavaScript view."
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <div className="row mb-3">

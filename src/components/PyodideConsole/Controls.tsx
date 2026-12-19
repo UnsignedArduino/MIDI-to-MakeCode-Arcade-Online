@@ -1,4 +1,5 @@
-import * as React from "react";
+import type * as React from "react";
+import { CopyButton } from "@/components/CopyButton.tsx";
 import type { ConsoleHandle } from "@/components/PyodideConsole/Console.tsx";
 
 type ConsoleRef = React.RefObject<ConsoleHandle | null>;
@@ -9,47 +10,20 @@ const buttonClass = "";
 export function PyodideConsoleCopyAllButton({
   consoleRef,
   className,
-  resetAfterMs = 1500,
+  resetAfterMs,
 }: {
   consoleRef: ConsoleRef;
   className?: string;
   resetAfterMs?: number;
 }): React.ReactNode {
-  const [copyState, setCopyState] = React.useState<
-    "idle" | "copied" | "failed"
-  >("idle");
-  const resetTimer = React.useRef<number | undefined>(undefined);
-
-  React.useEffect(() => () => window.clearTimeout(resetTimer.current), []);
-
-  async function copy() {
-    const text = consoleRef.current?.getText() ?? "";
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopyState("copied");
-    } catch (err) {
-      console.error("Failed to copy console output:", err);
-      setCopyState("failed");
-    }
-    window.clearTimeout(resetTimer.current);
-    resetTimer.current = window.setTimeout(
-      () => setCopyState("idle"),
-      resetAfterMs,
-    );
-  }
-
   return (
-    <button
-      type="button"
+    <CopyButton
+      text={() => consoleRef.current?.getText() ?? ""}
       className={className ? `${buttonClass} ${className}` : buttonClass}
-      onClick={copy}
+      resetAfterMs={resetAfterMs}
     >
-      {copyState === "copied"
-        ? "Copied!"
-        : copyState === "failed"
-          ? "Copy failed"
-          : "Copy all"}
-    </button>
+      Copy all
+    </CopyButton>
   );
 }
 
