@@ -216,7 +216,7 @@ export function ConvertUI({ ready }: { ready: boolean }): React.ReactNode {
       </div>
       <PreviewCard
         key={conversionCount}
-        song={result?.code.hex ?? null}
+        code={result?.code ?? null}
         filename={filename}
         verbose={verbose}
       />

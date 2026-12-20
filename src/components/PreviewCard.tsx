@@ -1,6 +1,7 @@
 import * as React from "react";
 import { DownloadButton } from "@/components/DownloadButton.tsx";
-import { AudioFormat } from "@/protocol.ts";
+import { Visualizer } from "@/components/Visualizer.tsx";
+import { AudioFormat, type OutputFormat } from "@/protocol.ts";
 import { call, describeError } from "@/pyodideWorker.ts";
 
 const AUDIO_FORMATS: { value: AudioFormat; label: string; mime: string }[] = [
@@ -19,15 +20,15 @@ type RenderState =
 
 /**
  * Previews a converted song. Give it a new `key` for each conversion, so it
- * never shows the audio of an earlier song.
+ * never shows the audio or visualizer of an earlier song.
  */
 export function PreviewCard({
-  song,
+  code,
   filename,
   verbose,
 }: {
-  /** Converted code in any format, or null if there is nothing to preview. */
-  song: string | null;
+  /** The converted code, or null if there is nothing to preview. */
+  code: Record<OutputFormat, string> | null;
   /** Name for downloaded files, without an extension. */
   filename: string;
   verbose: boolean;
@@ -37,6 +38,7 @@ export function PreviewCard({
   });
   const [format, setFormat] = React.useState<AudioFormat>(AudioFormat.Wav);
   const [encodeError, setEncodeError] = React.useState<string | null>(null);
+  const [visualizerOpen, setVisualizerOpen] = React.useState(false);
   const audioRef = React.useRef<HTMLAudioElement>(null);
 
   const running = renderState.state === "running";
@@ -57,7 +59,7 @@ export function PreviewCard({
   }, [wav]);
 
   async function render() {
-    if (song === null) {
+    if (!code) {
       return;
     }
     setEncodeError(null);
@@ -65,7 +67,7 @@ export function PreviewCard({
     try {
       const { audio } = await call(
         "renderAudio",
-        { song },
+        { song: code.hex },
         {
           verbose,
           onProgress: (done, total) =>
@@ -110,8 +112,8 @@ export function PreviewCard({
             {error}
           </div>
         )}
-        {wav ? (
-          <div className="d-flex flex-wrap align-items-center gap-2">
+        {wav && (
+          <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
             {/* biome-ignore lint/a11y/useMediaCaption: it's the user's own song */}
             <audio
               ref={audioRef}
@@ -141,16 +143,29 @@ export function PreviewCard({
               </DownloadButton>
             </div>
           </div>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={song === null || running}
-            onClick={render}
-          >
-            {running ? "Rendering..." : "Render audio"}
-          </button>
         )}
+        <div className="d-flex flex-wrap gap-2">
+          {!wav && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!code || running}
+              onClick={render}
+            >
+              {running ? "Rendering..." : "Render audio"}
+            </button>
+          )}
+          {!visualizerOpen && (
+            <button
+              type="button"
+              className="btn btn-outline-primary"
+              disabled={!code}
+              onClick={() => setVisualizerOpen(true)}
+            >
+              Open visualizer
+            </button>
+          )}
+        </div>
         {running && (
           <progress
             className="w-100 mt-3"
@@ -160,10 +175,17 @@ export function PreviewCard({
           />
         )}
         <div className="form-text">
-          {song === null
-            ? "Convert a song to hear it here."
-            : "Sounds like the song does in the MakeCode Arcade simulator."}
+          {code
+            ? "Rendered audio sounds like the MakeCode Arcade simulator. The visualizer plays the song in MakeCode Arcade itself, which loads from arcade.makecode.com."
+            : "Convert a song to hear it here."}
         </div>
+        {code && visualizerOpen && (
+          <Visualizer
+            song={code.code_extra}
+            title={filename}
+            onClose={() => setVisualizerOpen(false)}
+          />
+        )}
       </div>
     </div>
   );
