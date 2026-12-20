@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "lint": "biome check .",
-    "format": "biome check --write .",
-    "ci:lint": "biome ci .",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "ci:check": "biome ci .",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "deploy": "wrangler deploy"

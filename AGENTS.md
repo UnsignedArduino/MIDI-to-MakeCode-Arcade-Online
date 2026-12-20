@@ -17,9 +17,9 @@ pnpm install
 pnpm dev          # Vite dev server
 pnpm build        # tsc -b (type check) then vite build -> dist/
 pnpm preview      # serve dist/
-pnpm lint         # biome check .
-pnpm format       # biome check --write . (format + lint fixes + organize imports)
-pnpm ci:lint      # biome ci .
+pnpm check        # biome check . (lint + format + import order, read-only)
+pnpm check:fix    # biome check --write . (same checks, applies safe fixes)
+pnpm ci:check     # biome ci .
 pnpm deploy       # wrangler deploy (uploads dist/; run build first)
 ```
 
@@ -39,5 +39,5 @@ There are no tests yet. Type checking happens only in `pnpm build` (`tsc -b`).
 
 - Import from `src` through the `@/` alias (`@/components/...`), with explicit `.ts`/`.tsx` extensions (`allowImportingTsExtensions`).
 - `verbatimModuleSyntax` and `erasableSyntaxOnly` are on: use `import type` for types, and no TS enums or namespaces. Enum-like values use the `as const` object + derived union type pattern (see `OutputFormat` in `protocol.ts`).
-- Biome: 2-space indent, double quotes; `noExplicitAny` is an error. Run `pnpm format` before committing.
+- Biome: 2-space indent, double quotes; `noExplicitAny` is an error. Run `pnpm check:fix` before committing.
 - Styling is Bootstrap utility classes. `index.html` sets `data-bs-theme="auto"`, but Bootstrap's CSS only knows `light` and `dark`, so the page renders light until a color-mode script is added.

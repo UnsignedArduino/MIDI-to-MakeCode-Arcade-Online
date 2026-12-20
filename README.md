@@ -1,75 +1,27 @@
-# React + TypeScript + Vite
+# MIDI-to-MakeCode-Arcade-Online
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An online version of https://github.com/UnsignedArduino/MIDI-to-MakeCode-Arcade
+to convert a MIDI file to a MakeCode Arcade song!
 
-Currently, two official plugins are available:
+Currently deployed on Cloudflare at
+https://github.com/UnsignedArduino/MIDI-to-MakeCode-Arcade
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+# Install
 
-## React Compiler
+1. Have `nodejs` (v26.15.1) and `pnpm` (12.30.0).
+2. Clone this repo.
+3. `pnpm install` to install dependencies.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+# Development
 
-## Expanding the ESLint configuration
+`pnpm run dev` to start a dev serve.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Before commit, make sure to check everything with Biome (`pnpm run check` /
+`pnpm run check:fix`).
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+# Build and serve
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+`pnpm run build` and `pnpm run preview` to build and preview the build outputs.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+`pnpm run deploy` to run a manual deploy to Cloudflare Workers with static
+assets.
