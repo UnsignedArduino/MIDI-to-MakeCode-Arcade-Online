@@ -4,7 +4,7 @@ An online version of https://github.com/UnsignedArduino/MIDI-to-MakeCode-Arcade
 to convert a MIDI file to a MakeCode Arcade song!
 
 Currently deployed on Cloudflare at
-https://github.com/UnsignedArduino/MIDI-to-MakeCode-Arcade
+https://midi-to-makecode-arcade-online.ckyiu.workers.dev
 
 # Install
 
