@@ -1,6 +1,6 @@
 import * as React from "react";
 import { CopyButton } from "@/components/CopyButton.tsx";
-import { downloadBlob } from "@/download.ts";
+import { DownloadButton } from "@/components/DownloadButton.tsx";
 import { ErrorKind, type OperationResult, OutputFormat } from "@/protocol.ts";
 import { call, OperationError } from "@/pyodideWorker.ts";
 
@@ -25,10 +25,6 @@ function describeError(err: unknown): string {
   }
   const message = err instanceof Error ? err.message : String(err);
   return `Something went wrong: ${message}. The console may have more details.`;
-}
-
-function downloadCode(code: string, filename: string) {
-  downloadBlob(new Blob([code], { type: "text/typescript" }), filename);
 }
 
 /** Converts a MIDI file to MakeCode Arcade code. */
@@ -172,17 +168,18 @@ export function ConvertUI({ ready }: { ready: boolean }): React.ReactNode {
               >
                 Copy all
               </CopyButton>
-              <button
-                className="btn btn-sm btn-outline-secondary"
-                type="button"
-                disabled={!result}
-                onClick={() =>
-                  convertState.state === "done" &&
-                  downloadCode(convertState.result.code, convertState.filename)
+              <DownloadButton
+                blob={() =>
+                  new Blob([result?.code ?? ""], { type: "text/typescript" })
                 }
+                filename={
+                  convertState.state === "done" ? convertState.filename : ""
+                }
+                className="btn btn-sm btn-outline-secondary"
+                disabled={!result}
               >
                 Download
-              </button>
+              </DownloadButton>
             </span>
           </div>
           <div className="card-body">

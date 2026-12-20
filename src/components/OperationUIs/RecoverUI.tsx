@@ -1,7 +1,7 @@
 import * as React from "react";
+import { DownloadButton } from "@/components/DownloadButton.tsx";
 import { PasteButton } from "@/components/PasteButton.tsx";
 import { UploadButton } from "@/components/UploadButton.tsx";
-import { downloadBlob } from "@/download.ts";
 import { ErrorKind, type OperationResult } from "@/protocol.ts";
 import { call, OperationError } from "@/pyodideWorker.ts";
 
@@ -30,10 +30,6 @@ function formatSize(bytes: number): string {
     return `${kib.toFixed(1)} KiB`;
   }
   return `${(kib / 1024).toFixed(1)} MiB`;
-}
-
-function downloadMidi(midi: Uint8Array<ArrayBuffer>) {
-  downloadBlob(new Blob([midi], { type: "audio/midi" }), "recovered.mid");
 }
 
 /** Recovers a MIDI file from converted MakeCode Arcade code. */
@@ -170,14 +166,16 @@ export function RecoverUI({ ready }: { ready: boolean }): React.ReactNode {
               </p>
             )}
             <div className="d-grid">
-              <button
+              <DownloadButton
+                blob={() =>
+                  new Blob(result ? [result.midi] : [], { type: "audio/midi" })
+                }
+                filename="recovered.mid"
                 className="btn btn-primary"
-                type="button"
                 disabled={!result}
-                onClick={() => result && downloadMidi(result.midi)}
               >
                 Download MIDI file
-              </button>
+              </DownloadButton>
             </div>
             <div className="form-text">
               Recovery is lossy: timing, note lengths and velocities are
