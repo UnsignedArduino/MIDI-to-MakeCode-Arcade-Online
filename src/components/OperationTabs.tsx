@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ConvertUI } from "@/components/OperationUIs/ConvertUI.tsx";
-import { RecoverUI } from "@/components/OperationUIs/Recover.tsx";
+import { RecoverUI } from "@/components/OperationUIs/RecoverUI.tsx";
 
 const TABS = [
   { id: "convert", label: "Convert", UI: ConvertUI },

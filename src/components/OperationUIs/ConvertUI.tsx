@@ -67,129 +67,140 @@ export function ConvertUI({ ready }: { ready: boolean }): React.ReactNode {
   }
 
   return (
-    <>
-      <div className="card mb-3">
-        <div className="card-header">Input</div>
-        <form className="card-body" onSubmit={convert}>
-          <div>
-            <label htmlFor="Convert-MIDI-Input" className="form-label">
-              MIDI file
-            </label>
-            <input
-              className="form-control"
-              type="file"
-              id="Convert-MIDI-Input"
-              accept=".mid,.midi,audio/midi"
-              required
-              onChange={(e) => setMidiFile(e.target.files?.[0] ?? null)}
-            />
-          </div>
-          <div className="mt-3">
-            <label
-              htmlFor="Convert-InstrumentParameters-Input"
-              className="form-label"
-            >
-              Instrument parameters file (optional)
-            </label>
-            <input
-              className="form-control"
-              type="file"
-              id="Convert-InstrumentParameters-Input"
-              accept=".yaml,.yml"
-              onChange={(e) => setParamsFile(e.target.files?.[0] ?? null)}
-            />
-            <div className="form-text">
-              Leave blank to use the bundled general instrument parameter file.
+    <div className="row row-cols-1 row-cols-lg-2 g-3 mb-3">
+      <div className="col">
+        <div className="card h-100">
+          <div className="card-header">Input</div>
+          <form className="card-body" onSubmit={convert}>
+            <div>
+              <label htmlFor="Convert-MIDI-Input" className="form-label">
+                MIDI file
+              </label>
+              <input
+                className="form-control"
+                type="file"
+                id="Convert-MIDI-Input"
+                accept=".mid,.midi,audio/midi"
+                required
+                onChange={(e) => setMidiFile(e.target.files?.[0] ?? null)}
+              />
             </div>
-          </div>
-          <div className="mt-3">
-            <label className="form-label" htmlFor="Convert-OutputFormat-Select">
-              Output format
-            </label>
-            <select
-              className="form-select"
-              id="Convert-OutputFormat-Select"
-              value={format}
-              onChange={(e) => setFormat(e.target.value as OutputFormat)}
-            >
-              {OUTPUT_FORMATS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="form-check mt-3">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="Convert-Verbose-Input"
-              checked={verbose}
-              onChange={(e) => setVerbose(e.target.checked)}
-            />
-            <label className="form-check-label" htmlFor="Convert-Verbose-Input">
-              Verbose logging
-            </label>
-          </div>
-          <div className="d-grid mt-3">
-            <button
-              className="btn btn-primary"
-              type="submit"
-              disabled={!ready || !midiFile || running}
-            >
-              {running ? "Converting..." : "Convert"}
-            </button>
-          </div>
-        </form>
-      </div>
-      <div className="card mb-3">
-        <div className="card-header d-flex justify-content-between align-items-center">
-          <span>Output</span>
-          <CopyButton
-            text={result?.code ?? ""}
-            className="btn btn-sm btn-outline-secondary"
-            disabled={!result}
-          >
-            Copy all
-          </CopyButton>
-        </div>
-        <div className="card-body">
-          {convertState.state === "failed" && (
-            <div
-              className="alert alert-danger"
-              role="alert"
-              style={{ whiteSpace: "pre-wrap" }}
-            >
-              {convertState.error}
+            <div className="mt-3">
+              <label
+                htmlFor="Convert-InstrumentParameters-Input"
+                className="form-label"
+              >
+                Instrument parameters file (optional)
+              </label>
+              <input
+                className="form-control"
+                type="file"
+                id="Convert-InstrumentParameters-Input"
+                accept=".yaml,.yml"
+                onChange={(e) => setParamsFile(e.target.files?.[0] ?? null)}
+              />
+              <div className="form-text">
+                Leave blank to use the bundled general instrument parameter
+                file.
+              </div>
             </div>
-          )}
-          {result && result.warnings.length > 0 && (
-            <div className="alert alert-warning" role="alert">
-              <ul className="mb-0">
-                {result.warnings.map((warning) => (
-                  <li key={warning}>{warning}</li>
+            <div className="mt-3">
+              <label
+                className="form-label"
+                htmlFor="Convert-OutputFormat-Select"
+              >
+                Output format
+              </label>
+              <select
+                className="form-select"
+                id="Convert-OutputFormat-Select"
+                value={format}
+                onChange={(e) => setFormat(e.target.value as OutputFormat)}
+              >
+                {OUTPUT_FORMATS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
                 ))}
-              </ul>
+              </select>
             </div>
-          )}
-          <textarea
-            className="form-control font-monospace"
-            aria-label="Output code"
-            rows={10}
-            readOnly
-            value={result?.code ?? ""}
-            placeholder="Converted code will appear here. Paste it into a MakeCode Arcade project's JavaScript view."
-          />
-          {running && (
-            <progress
-              className="w-100 mt-3"
-              aria-label="Conversion progress"
-              value={convertState.done}
-              max={convertState.total}
-            />
-          )}
+            <div className="form-check mt-3">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="Convert-Verbose-Input"
+                checked={verbose}
+                onChange={(e) => setVerbose(e.target.checked)}
+              />
+              <label
+                className="form-check-label"
+                htmlFor="Convert-Verbose-Input"
+              >
+                Verbose logging
+              </label>
+            </div>
+            <div className="d-grid mt-3">
+              <button
+                className="btn btn-primary"
+                type="submit"
+                disabled={!ready || !midiFile || running}
+              >
+                {running ? "Converting..." : "Convert"}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
-    </>
+      <div className="col">
+        <div className="card h-100">
+          <div className="card-header d-flex justify-content-between align-items-center">
+            <span>Output</span>
+            <CopyButton
+              text={result?.code ?? ""}
+              className="btn btn-sm btn-outline-secondary"
+              disabled={!result}
+            >
+              Copy all
+            </CopyButton>
+          </div>
+          <div className="card-body">
+            {convertState.state === "failed" && (
+              <div
+                className="alert alert-danger"
+                role="alert"
+                style={{ whiteSpace: "pre-wrap" }}
+              >
+                {convertState.error}
+              </div>
+            )}
+            {result && result.warnings.length > 0 && (
+              <div className="alert alert-warning" role="alert">
+                <ul className="mb-0">
+                  {result.warnings.map((warning) => (
+                    <li key={warning}>{warning}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <textarea
+              className="form-control font-monospace"
+              aria-label="Output code"
+              rows={10}
+              readOnly
+              value={result?.code ?? ""}
+              placeholder="Converted code will appear here. Paste it into a MakeCode Arcade project's JavaScript view."
+            />
+            {running && (
+              <progress
+                className="w-100 mt-3"
+                aria-label="Conversion progress"
+                value={convertState.done}
+                max={convertState.total}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

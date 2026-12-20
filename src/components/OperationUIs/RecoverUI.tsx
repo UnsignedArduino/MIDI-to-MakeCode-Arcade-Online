@@ -76,112 +76,119 @@ export function RecoverUI({ ready }: { ready: boolean }): React.ReactNode {
   }
 
   return (
-    <>
-      <div className="card mb-3">
-        <div className="card-header d-flex justify-content-between align-items-center">
-          <span>Input</span>
-          <PasteButton
-            onPaste={setSong}
-            className="btn btn-sm btn-outline-secondary"
-          >
-            Paste clipboard
-          </PasteButton>
-        </div>
-        <form className="card-body" onSubmit={recover}>
-          <div>
-            <textarea
-              className="form-control font-monospace"
-              aria-label="Input code"
-              rows={10}
-              required
-              value={song}
-              onChange={(e) => setSong(e.target.value)}
-              placeholder="Paste your code to recover here. Either a hex`...` song, or the exact code from convert in code_extra format (8 lines)."
-            />
-          </div>
-          <div className="mt-3">
-            <label
-              htmlFor="Recover-InstrumentParameters-Input"
-              className="form-label"
+    <div className="row row-cols-1 row-cols-lg-2 g-3 mb-3">
+      <div className="col">
+        <div className="card h-100">
+          <div className="card-header d-flex justify-content-between align-items-center">
+            <span>Input</span>
+            <PasteButton
+              onPaste={setSong}
+              className="btn btn-sm btn-outline-secondary"
             >
-              Instrument parameters file (optional)
-            </label>
-            <input
-              className="form-control"
-              type="file"
-              id="Recover-InstrumentParameters-Input"
-              accept=".yaml,.yml"
-              onChange={(e) => setParamsFile(e.target.files?.[0] ?? null)}
-            />
+              Paste clipboard
+            </PasteButton>
+          </div>
+          <form className="card-body" onSubmit={recover}>
+            <div>
+              <textarea
+                className="form-control font-monospace"
+                aria-label="Input code"
+                rows={10}
+                required
+                value={song}
+                onChange={(e) => setSong(e.target.value)}
+                placeholder="Paste your code to recover here. Either a hex`...` song, or the exact code from convert in code_extra format (8 lines)."
+              />
+            </div>
+            <div className="mt-3">
+              <label
+                htmlFor="Recover-InstrumentParameters-Input"
+                className="form-label"
+              >
+                Instrument parameters file (optional)
+              </label>
+              <input
+                className="form-control"
+                type="file"
+                id="Recover-InstrumentParameters-Input"
+                accept=".yaml,.yml"
+                onChange={(e) => setParamsFile(e.target.files?.[0] ?? null)}
+              />
+              <div className="form-text">
+                Leave blank if the bundled general instrument parameter file was
+                used for this song.
+              </div>
+            </div>
+            <div className="form-check mt-3">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="Recover-Verbose-Input"
+                checked={verbose}
+                onChange={(e) => setVerbose(e.target.checked)}
+              />
+              <label
+                className="form-check-label"
+                htmlFor="Recover-Verbose-Input"
+              >
+                Verbose logging
+              </label>
+            </div>
+            <div className="d-grid mt-3">
+              <button
+                className="btn btn-primary"
+                type="submit"
+                disabled={!ready || !song.trim() || running}
+              >
+                {running ? "Recovering..." : "Recover"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div className="col">
+        <div className="card h-100">
+          <div className="card-header">Output</div>
+          <div className="card-body">
+            {recoverState.state === "failed" && (
+              <div
+                className="alert alert-danger"
+                role="alert"
+                style={{ whiteSpace: "pre-wrap" }}
+              >
+                {recoverState.error}
+              </div>
+            )}
+            {result && (
+              <p className="mb-2">
+                MIDI file size: {formatSize(result.midi.length)}
+              </p>
+            )}
+            <div className="d-grid">
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={!result}
+                onClick={() => result && downloadMidi(result.midi)}
+              >
+                Download MIDI file
+              </button>
+            </div>
             <div className="form-text">
-              Leave blank if the bundled general instrument parameter file was
-              used for this song.
+              Recovery is lossy: timing, note lengths and velocities are
+              approximate, and lyrics are only kept in code_extra format.
             </div>
+            {running && (
+              <progress
+                className="w-100 mt-3"
+                aria-label="Recovery progress"
+                value={recoverState.done}
+                max={recoverState.total}
+              />
+            )}
           </div>
-          <div className="form-check mt-3">
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="Recover-Verbose-Input"
-              checked={verbose}
-              onChange={(e) => setVerbose(e.target.checked)}
-            />
-            <label className="form-check-label" htmlFor="Recover-Verbose-Input">
-              Verbose logging
-            </label>
-          </div>
-          <div className="d-grid mt-3">
-            <button
-              className="btn btn-primary"
-              type="submit"
-              disabled={!ready || !song.trim() || running}
-            >
-              {running ? "Recovering..." : "Recover"}
-            </button>
-          </div>
-        </form>
-      </div>
-      <div className="card mb-3">
-        <div className="card-header">Output</div>
-        <div className="card-body">
-          {recoverState.state === "failed" && (
-            <div
-              className="alert alert-danger"
-              role="alert"
-              style={{ whiteSpace: "pre-wrap" }}
-            >
-              {recoverState.error}
-            </div>
-          )}
-          {result && (
-            <p className="mb-2">
-              MIDI file size: {formatSize(result.midi.length)}
-            </p>
-          )}
-          <div className="d-grid">
-            <button
-              className="btn btn-primary"
-              type="button"
-              disabled={!result}
-              onClick={() => result && downloadMidi(result.midi)}
-            >
-              Download MIDI file
-            </button>
-          </div>
-          <div className="form-text">
-            Recovery is lossy: timing, note lengths and velocities are
-            approximate, and lyrics are only kept in code_extra format.
-          </div>
-          {running && (
-            <progress
-              className="w-100 mt-3"
-              aria-label="Recovery progress"
-              value={recoverState.done}
-              max={recoverState.total}
-            />
-          )}
         </div>
       </div>
-    </>
+    </div>
   );
 }
