@@ -38,20 +38,25 @@ type InstrumentParams = {
 };
 
 export type Operations = {
-  /** Convert a MIDI file to MakeCode Arcade code. */
+  /** Convert a MIDI file to MakeCode Arcade code, in every output format. */
   convert: {
-    params: InstrumentParams & { midi: Uint8Array; format: OutputFormat };
-    result: { code: string; warnings: string[] };
+    params: InstrumentParams & { midi: Uint8Array };
+    result: { code: Record<OutputFormat, string>; warnings: string[] };
   };
   /** Turn converted code back into a MIDI file (lossy). */
   recoverMidi: {
     params: InstrumentParams & { song: string };
     result: { midi: Uint8Array<ArrayBuffer> };
   };
-  /** Render a MIDI file to audio, as the simulator plays it. */
+  /** Render converted code to a WAV file, as the simulator plays it. */
   renderAudio: {
-    params: InstrumentParams & { midi: Uint8Array; format: AudioFormat };
-    result: { audio: Uint8Array };
+    params: { song: string };
+    result: { audio: Uint8Array<ArrayBuffer> };
+  };
+  /** Encode a WAV file from `renderAudio` in a compressed format. */
+  encodeAudio: {
+    params: { wav: Uint8Array; format: Exclude<AudioFormat, "wav"> };
+    result: { audio: Uint8Array<ArrayBuffer> };
   };
   /** Export the instrument parameters as a SoundFont. */
   buildSoundfont: {

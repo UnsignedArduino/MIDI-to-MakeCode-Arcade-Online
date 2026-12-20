@@ -17,9 +17,13 @@ const MIDI2MKCD_VERSION = "0.2.0";
 const OPERATION_PACKAGES: Record<OperationName, string[]> = {
   convert: [],
   recoverMidi: [],
-  renderAudio: ["numpy", "soundfile"],
+  renderAudio: ["numpy"],
+  encodeAudio: ["numpy", "soundfile"],
   buildSoundfont: ["numpy", "soundfile"],
 };
+
+// Rendering reports progress for every note, far more often than is visible
+const PROGRESS_INTERVAL_MS = 50;
 
 // What `run` in bridge.py returns
 type BridgeResponse =
@@ -82,8 +86,14 @@ async function handleRequest({
     await py.loadPackage(packages);
   }
 
-  const onProgress = (done: number, total: number) =>
-    post({ type: "progress", id, done, total });
+  let lastProgress = Number.NEGATIVE_INFINITY;
+  const onProgress = (done: number, total: number) => {
+    const now = performance.now();
+    if (done === total || now - lastProgress >= PROGRESS_INTERVAL_MS) {
+      lastProgress = now;
+      post({ type: "progress", id, done, total });
+    }
+  };
   const pyParams: PyDict = py.toPy(params);
   let response: BridgeResponse;
   try {

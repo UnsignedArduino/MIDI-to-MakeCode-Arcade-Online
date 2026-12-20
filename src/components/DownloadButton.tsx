@@ -2,7 +2,7 @@ import * as React from "react";
 
 /**
  * Downloads a blob as a file, with brief feedback. Pass a function as `blob` to
- * build it at click time.
+ * build it at click time; it may be async.
  */
 export function DownloadButton({
   blob,
@@ -12,7 +12,7 @@ export function DownloadButton({
   disabled,
   resetAfterMs = 1500,
 }: {
-  blob: Blob | (() => Blob);
+  blob: Blob | (() => Blob | Promise<Blob>);
   filename: string;
   children?: React.ReactNode;
   className?: string;
@@ -20,17 +20,21 @@ export function DownloadButton({
   resetAfterMs?: number;
 }): React.ReactNode {
   const [downloadState, setDownloadState] = React.useState<
-    "idle" | "downloaded" | "failed"
+    "idle" | "preparing" | "downloaded" | "failed"
   >("idle");
   const resetTimer = React.useRef<number | undefined>(undefined);
 
   React.useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
-  function download() {
+  async function download() {
+    window.clearTimeout(resetTimer.current);
     try {
-      const url = URL.createObjectURL(
-        typeof blob === "function" ? blob() : blob,
-      );
+      let data = typeof blob === "function" ? blob() : blob;
+      if (data instanceof Promise) {
+        setDownloadState("preparing");
+        data = await data;
+      }
+      const url = URL.createObjectURL(data);
       // Revoking right away can cancel the download in some browsers. This is
       // deliberately not cleared on unmount, or the URL would leak.
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
@@ -54,14 +58,16 @@ export function DownloadButton({
     <button
       type="button"
       className={className}
-      disabled={disabled}
+      disabled={disabled || downloadState === "preparing"}
       onClick={download}
     >
-      {downloadState === "downloaded"
-        ? "Downloaded!"
-        : downloadState === "failed"
-          ? "Download failed"
-          : children}
+      {downloadState === "preparing"
+        ? "Preparing..."
+        : downloadState === "downloaded"
+          ? "Downloaded!"
+          : downloadState === "failed"
+            ? "Download failed"
+            : children}
     </button>
   );
 }

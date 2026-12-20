@@ -25,6 +25,15 @@ export class OperationError extends Error {
   }
 }
 
+/** A message to show the user for anything `call` rejects with. */
+export function describeError(err: unknown): string {
+  if (err instanceof OperationError && err.kind === ErrorKind.Input) {
+    return err.message;
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  return `Something went wrong: ${message}. The console may have more details.`;
+}
+
 export type ProgressHandler = (done: number, total: number) => void;
 
 type PendingCall = {

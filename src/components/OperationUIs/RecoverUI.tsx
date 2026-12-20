@@ -2,22 +2,14 @@ import * as React from "react";
 import { DownloadButton } from "@/components/DownloadButton.tsx";
 import { PasteButton } from "@/components/PasteButton.tsx";
 import { UploadButton } from "@/components/UploadButton.tsx";
-import { ErrorKind, type OperationResult } from "@/protocol.ts";
-import { call, OperationError } from "@/pyodideWorker.ts";
+import type { OperationResult } from "@/protocol.ts";
+import { call, describeError } from "@/pyodideWorker.ts";
 
 type RecoverState =
   | { state: "idle" }
   | { state: "running"; done: number; total: number }
   | { state: "done"; result: OperationResult<"recoverMidi"> }
   | { state: "failed"; error: string };
-
-function describeError(err: unknown): string {
-  if (err instanceof OperationError && err.kind === ErrorKind.Input) {
-    return err.message;
-  }
-  const message = err instanceof Error ? err.message : String(err);
-  return `Something went wrong: ${message}. The console may have more details.`;
-}
 
 /** Formats a size in bytes as B, KiB or MiB. */
 function formatSize(bytes: number): string {
