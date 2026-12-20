@@ -1,5 +1,6 @@
 import * as React from "react";
 import { CopyButton } from "@/components/CopyButton.tsx";
+import { downloadBlob } from "@/download.ts";
 import { ErrorKind, type OperationResult, OutputFormat } from "@/protocol.ts";
 import { call, OperationError } from "@/pyodideWorker.ts";
 
@@ -15,7 +16,7 @@ const OUTPUT_FORMATS: { value: OutputFormat; label: string }[] = [
 type ConvertState =
   | { state: "idle" }
   | { state: "running"; done: number; total: number }
-  | { state: "done"; result: OperationResult<"convert"> }
+  | { state: "done"; result: OperationResult<"convert">; filename: string }
   | { state: "failed"; error: string };
 
 function describeError(err: unknown): string {
@@ -24,6 +25,10 @@ function describeError(err: unknown): string {
   }
   const message = err instanceof Error ? err.message : String(err);
   return `Something went wrong: ${message}. The console may have more details.`;
+}
+
+function downloadCode(code: string, filename: string) {
+  downloadBlob(new Blob([code], { type: "text/typescript" }), filename);
 }
 
 /** Converts a MIDI file to MakeCode Arcade code. */
@@ -59,7 +64,11 @@ export function ConvertUI({ ready }: { ready: boolean }): React.ReactNode {
             setConvertState({ state: "running", done, total }),
         },
       );
-      setConvertState({ state: "done", result });
+      setConvertState({
+        state: "done",
+        result,
+        filename: `${midiFile.name.replace(/\.midi?$/i, "")}.ts`,
+      });
     } catch (err) {
       console.error("Failed to convert:", err);
       setConvertState({ state: "failed", error: describeError(err) });
@@ -155,13 +164,26 @@ export function ConvertUI({ ready }: { ready: boolean }): React.ReactNode {
         <div className="card h-100">
           <div className="card-header d-flex justify-content-between align-items-center">
             <span>Output</span>
-            <CopyButton
-              text={result?.code ?? ""}
-              className="btn btn-sm btn-outline-secondary"
-              disabled={!result}
-            >
-              Copy all
-            </CopyButton>
+            <span>
+              <CopyButton
+                text={result?.code ?? ""}
+                className="btn btn-sm btn-outline-secondary me-2"
+                disabled={!result}
+              >
+                Copy all
+              </CopyButton>
+              <button
+                className="btn btn-sm btn-outline-secondary"
+                type="button"
+                disabled={!result}
+                onClick={() =>
+                  convertState.state === "done" &&
+                  downloadCode(convertState.result.code, convertState.filename)
+                }
+              >
+                Download
+              </button>
+            </span>
           </div>
           <div className="card-body">
             {convertState.state === "failed" && (

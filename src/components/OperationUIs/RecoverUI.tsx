@@ -1,5 +1,7 @@
 import * as React from "react";
 import { PasteButton } from "@/components/PasteButton.tsx";
+import { UploadButton } from "@/components/UploadButton.tsx";
+import { downloadBlob } from "@/download.ts";
 import { ErrorKind, type OperationResult } from "@/protocol.ts";
 import { call, OperationError } from "@/pyodideWorker.ts";
 
@@ -31,13 +33,7 @@ function formatSize(bytes: number): string {
 }
 
 function downloadMidi(midi: Uint8Array<ArrayBuffer>) {
-  const url = URL.createObjectURL(new Blob([midi], { type: "audio/midi" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "recovered.mid";
-  link.click();
-  // Revoking right away can cancel the download in some browsers
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  downloadBlob(new Blob([midi], { type: "audio/midi" }), "recovered.mid");
 }
 
 /** Recovers a MIDI file from converted MakeCode Arcade code. */
@@ -81,12 +77,21 @@ export function RecoverUI({ ready }: { ready: boolean }): React.ReactNode {
         <div className="card h-100">
           <div className="card-header d-flex justify-content-between align-items-center">
             <span>Input</span>
-            <PasteButton
-              onPaste={setSong}
-              className="btn btn-sm btn-outline-secondary"
-            >
-              Paste clipboard
-            </PasteButton>
+            <span>
+              <PasteButton
+                onPaste={setSong}
+                className="btn btn-sm btn-outline-secondary me-2"
+              >
+                Paste clipboard
+              </PasteButton>
+              <UploadButton
+                onUpload={setSong}
+                accept=".ts"
+                className="btn btn-sm btn-outline-secondary"
+              >
+                Upload
+              </UploadButton>
+            </span>
           </div>
           <form className="card-body" onSubmit={recover}>
             <div>
