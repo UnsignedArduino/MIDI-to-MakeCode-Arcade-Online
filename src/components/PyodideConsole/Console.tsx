@@ -1,6 +1,5 @@
 import * as React from "react";
-
-export type ConsoleStream = "stdout" | "stderr";
+import type { ConsoleStream } from "@/protocol.ts";
 
 export type ConsoleHandle = {
   /** Write raw text to the console, interpreting \n, \r and \b like a terminal. */

@@ -1,6 +1,34 @@
-import { loadPyodide, type PyodideInterface, version } from "pyodide";
+import { loadPyodide, version } from "pyodide";
+import type { PyCallable, PyDict } from "pyodide/ffi";
+import bridgeSource from "@/bridge.py?raw";
+import {
+  type ConsoleStream,
+  ErrorKind,
+  type OperationName,
+  type OperationResult,
+  type RequestMessage,
+  type WorkerMessage,
+} from "@/protocol.ts";
 
-type ConsoleStream = "stdout" | "stderr";
+const MIDI2MKCD_VERSION = "0.2.0";
+
+// Pyodide packages to load the first time an operation needs them, on top of
+// what midi2mkcd itself depends on.
+const OPERATION_PACKAGES: Record<OperationName, string[]> = {
+  convert: [],
+  recoverMidi: [],
+  renderAudio: ["numpy", "soundfile"],
+  buildSoundfont: ["numpy", "soundfile"],
+};
+
+// What `run` in bridge.py returns
+type BridgeResponse =
+  | { result: OperationResult<OperationName> }
+  | { kind: ErrorKind; error: string };
+
+function post(message: WorkerMessage, transfer: Transferable[] = []) {
+  self.postMessage(message, { transfer });
+}
 
 // Decode raw bytes as they arrive (streaming, so multi-byte UTF-8 characters
 // split across calls are handled) and forward them immediately. No line
@@ -12,12 +40,12 @@ function makeRawHandler(stream: ConsoleStream) {
     byte[0] = charCode;
     const text = decoder.decode(byte, { stream: true });
     if (text) {
-      self.postMessage({ type: stream, text });
+      post({ type: stream, text });
     }
   };
 }
 
-async function initPyodide(): Promise<PyodideInterface> {
+async function initPyodide() {
   const py = await loadPyodide({
     indexURL: `https://cdn.jsdelivr.net/pyodide/v${version}/full/`,
   });
@@ -26,50 +54,73 @@ async function initPyodide(): Promise<PyodideInterface> {
   py.setStdout({ raw: makeRawHandler("stdout"), isatty: true });
   py.setStderr({ raw: makeRawHandler("stderr"), isatty: true });
   await py.loadPackage("micropip");
-  // const micropip = py.pyimport("micropip");
-  // await micropip.install("midi2mkcd"); // or "midi2mkcd==1.2.3" to pin
-  return py;
+  const micropip = py.pyimport("micropip");
+  await micropip.install(`midi2mkcd==${MIDI2MKCD_VERSION}`);
+  micropip.destroy();
+  // A real module rather than runPython, so tracebacks show its source lines.
+  // Pyodide's home directory is the working directory, which is on sys.path.
+  py.FS.writeFile("bridge.py", bridgeSource);
+  const run: PyCallable = py.pyimport("bridge.run");
+  return { py, run };
 }
 
 const pyodide = initPyodide();
 pyodide.then(
-  () => self.postMessage({ type: "ready" }),
-  (e) => self.postMessage({ type: "fatal", error: String(e) }),
+  () => post({ type: "ready" }),
+  (e) => post({ type: "fatal", error: String(e) }),
 );
 
-self.onmessage = async (e: MessageEvent<{ id: number }>) => {
-  const { id } = e.data;
-  console.log("Received message from main thread:", e.data);
+async function handleRequest({
+  id,
+  operation,
+  params,
+  verbose,
+}: RequestMessage) {
+  const { py, run } = await pyodide;
+  const packages = OPERATION_PACKAGES[operation];
+  if (packages.length > 0) {
+    await py.loadPackage(packages);
+  }
+
+  const onProgress = (done: number, total: number) =>
+    post({ type: "progress", id, done, total });
+  const pyParams: PyDict = py.toPy(params);
+  let response: BridgeResponse;
   try {
-    const py = await pyodide;
-    const result = await py.runPythonAsync(`
-import sys
-import time
+    const pyResponse: PyDict = run(operation, pyParams, onProgress, verbose);
+    try {
+      response = pyResponse.toJs({
+        dict_converter: Object.fromEntries,
+        create_pyproxies: false,
+      });
+    } finally {
+      pyResponse.destroy();
+    }
+  } finally {
+    pyParams.destroy();
+  }
 
-print("Hello, world!")
-print("This goes to stderr", file=sys.stderr)
+  if ("error" in response) {
+    post({ type: "error", id, ...response });
+    return;
+  }
+  // toJs copied any bytes out of Python's memory, so they can be moved to the
+  // main thread instead of being copied again.
+  const transfer = Object.values(response.result)
+    .filter((value) => value instanceof Uint8Array)
+    .map((value) => value.buffer);
+  post({ type: "result", id, result: response.result }, transfer);
+}
 
-total = 30
-for i in range(total + 1):
-    filled = i * 20 // total
-    bar = "#" * filled + "-" * (20 - filled)
-    sys.stderr.write(f"\\rProgress: [{bar}] {i}/{total}")
-    sys.stderr.flush()
-    time.sleep(0.05)
-sys.stderr.write("\\n")
-
-print("Done!")
-
-1+2
-`);
-    console.log("Python execution succeeded");
-    console.log("result:", result);
-    self.postMessage({
-      type: "result",
-      id,
-      result: result?.toJs?.() ?? result,
-    });
+self.onmessage = async (e: MessageEvent<RequestMessage>) => {
+  try {
+    await handleRequest(e.data);
   } catch (err) {
-    self.postMessage({ type: "error", id, error: String(err) });
+    post({
+      type: "error",
+      id: e.data.id,
+      kind: ErrorKind.Internal,
+      error: String(err),
+    });
   }
 };

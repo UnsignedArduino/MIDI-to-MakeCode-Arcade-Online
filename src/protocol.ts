@@ -1,0 +1,100 @@
+/**
+ * Messages between the website and the Pyodide worker.
+ *
+ * To add an operation, add it to `Operations` here, to `OPERATION_PACKAGES` in
+ * `pyodide.worker.ts`, and to `OPERATIONS` in `bridge.py`. The shapes here must
+ * match what `bridge.py` reads and returns.
+ */
+
+export const OutputFormat = {
+  Hex: "hex",
+  Code: "code",
+  CodeExtra: "code_extra",
+} as const;
+
+export type OutputFormat = (typeof OutputFormat)[keyof typeof OutputFormat];
+
+export const AudioFormat = {
+  Wav: "wav",
+  Flac: "flac",
+  Ogg: "ogg",
+  Opus: "opus",
+  Mp3: "mp3",
+} as const;
+
+export type AudioFormat = (typeof AudioFormat)[keyof typeof AudioFormat];
+
+export const SoundfontFormat = {
+  Sf2: "sf2",
+  Sf3: "sf3",
+} as const;
+
+export type SoundfontFormat =
+  (typeof SoundfontFormat)[keyof typeof SoundfontFormat];
+
+type InstrumentParams = {
+  /** Instrument parameters as YAML text. Default: the bundled parameters. */
+  paramsYaml?: string;
+};
+
+export type Operations = {
+  /** Convert a MIDI file to MakeCode Arcade code. */
+  convert: {
+    params: InstrumentParams & { midi: Uint8Array; format: OutputFormat };
+    result: { code: string; warnings: string[] };
+  };
+  /** Turn converted code back into a MIDI file (lossy). */
+  recoverMidi: {
+    params: InstrumentParams & { song: string };
+    result: { midi: Uint8Array };
+  };
+  /** Render a MIDI file to audio, as the simulator plays it. */
+  renderAudio: {
+    params: InstrumentParams & { midi: Uint8Array; format: AudioFormat };
+    result: { audio: Uint8Array };
+  };
+  /** Export the instrument parameters as a SoundFont. */
+  buildSoundfont: {
+    params: InstrumentParams & {
+      format: SoundfontFormat;
+      /** Render every Nth note and pitch-shift the others. Default: 1. */
+      step?: number;
+    };
+    result: { soundfont: Uint8Array };
+  };
+};
+
+export type OperationName = keyof Operations;
+export type OperationParams<K extends OperationName> = Operations[K]["params"];
+export type OperationResult<K extends OperationName> = Operations[K]["result"];
+
+/** Main -> worker. */
+export type RequestMessage<K extends OperationName = OperationName> = {
+  id: number;
+  operation: K;
+  params: OperationParams<K>;
+  /** Log debug messages and input error tracebacks to the console. */
+  verbose: boolean;
+};
+
+/**
+ * - `"input"`: the user's input can't be used; the message says why.
+ * - `"internal"`: anything else, e.g. a bug. Python tracebacks go to stderr.
+ */
+export const ErrorKind = {
+  Input: "input",
+  Internal: "internal",
+} as const;
+
+export type ErrorKind = (typeof ErrorKind)[keyof typeof ErrorKind];
+
+export type ConsoleStream = "stdout" | "stderr";
+
+/** Worker -> main. Messages with an `id` answer the request with that `id`. */
+export type WorkerMessage =
+  | { type: "ready" }
+  | { type: "fatal"; error: string }
+  | { type: ConsoleStream; text: string }
+  | { type: "progress"; id: number; done: number; total: number }
+  | { type: "result"; id: number; result: OperationResult<OperationName> }
+  | { type: "error"; id: number; kind: ErrorKind; error: string };

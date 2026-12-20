@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Project
 
-A static website that runs [MIDI-to-MakeCode-Arcade](https://github.com/UnsignedArduino/MIDI-to-MakeCode-Arcade) (the `midi2mkcd` Python package) in the browser through Pyodide. The project is at an early stage: today the page loads Pyodide in a worker, runs a hard-coded test script and shows its output. Installing and calling `midi2mkcd` is not wired up yet (see the commented-out `micropip.install` in `src/pyodide.worker.ts`).
+A static website that runs [MIDI-to-MakeCode-Arcade](https://github.com/UnsignedArduino/MIDI-to-MakeCode-Arcade) (the `midi2mkcd` Python package) in the browser through Pyodide. MIDI to song conversion works; recovering MIDI files, rendering audio and building SoundFonts are in the worker protocol, but are stubs in `src/bridge.py` with no UI yet.
 
 The Python library lives in the sibling repo (locally `E:\MIDI-to-MakeCode-Arcade`, with its own AGENTS.md). Parts of it already anticipate Pyodide: optional extras (`audio` = numpy + tqdm, `compress` = soundfile) are imported lazily and raise `MissingDependencyError` when missing; the library never prints and reports long work through a `progress(done, total)` callback; and `jobs=1` (the default) never starts a process pool, which is the only mode that works under Pyodide.
 
@@ -27,8 +27,9 @@ There are no tests yet. Type checking happens only in `pnpm build` (`tsc -b`).
 
 ## Architecture
 
-- **Worker boundary.** Pyodide runs only in a module Web Worker, `src/pyodide.worker.ts`. `src/pyodideWorker.ts` creates the single shared `Worker` instance that the UI imports. The worker loads Pyodide from the jsDelivr CDN (`indexURL` uses the installed `pyodide` npm package's `version`, so CDN files and the npm JS always match), then posts `{type: "ready"}` or `{type: "fatal", error}`.
-- **Message protocol** (worker → main), handled in `src/pages/App.tsx`: `ready`, `fatal`, `stdout` / `stderr` (`{text}`), `result` (`{id, result}`), `error` (`{id, error}`). Main → worker messages currently carry only `{id}`. Keep both sides in sync when extending this.
+- **Worker boundary.** Pyodide runs only in a module Web Worker, `src/pyodide.worker.ts`. It loads Pyodide from the jsDelivr CDN (`indexURL` uses the installed `pyodide` npm package's `version`, so CDN files and the npm JS always match), installs the `midi2mkcd` version pinned in `MIDI2MKCD_VERSION` from PyPI, and imports `src/bridge.py` (bundled with `?raw`).
+- **Operations.** The website asks for named operations and never sends Python code. `src/protocol.ts` defines every message and each operation's params and result. `src/bridge.py` has one function per operation and is the only code that calls `midi2mkcd`. To add an operation, add it to `Operations` (`protocol.ts`), `OPERATION_PACKAGES` (`pyodide.worker.ts`; Pyodide packages loaded on first use, such as numpy) and `OPERATIONS` (`bridge.py`). Nothing checks `bridge.py` against the TypeScript types, so keep them in sync by hand.
+- **Worker client.** `src/pyodideWorker.ts` owns the single shared `Worker`. Components use its `call(operation, params, {onProgress, verbose})`, which rejects with an `OperationError`: kind `"input"` (a `Midi2MkcdError`, safe to show as is) or `"internal"` (traceback in the console). It also exposes the loading status and the stdout/stderr stream. Operations block the worker, so they run one at a time and can't be cancelled.
 - **Console streaming.** Python stdout/stderr are set up with raw byte handlers and `isatty: true`, so output is forwarded byte by byte (decoded with a streaming `TextDecoder`) with no line buffering. That lets `\r` progress bars (tqdm etc.) behave like a terminal. `PyodideConsole` (`src/components/PyodideConsole/Console.tsx`) is a tiny terminal model: it handles `\n`, `\r`, `\b`, strips ANSI escapes, colors stderr, batches re-renders to one per animation frame, and auto-scrolls unless the user has scrolled up. It is driven imperatively through a `ConsoleHandle` ref (`write`, `writeLine`, `clear`, `getText`); `Controls.tsx` has buttons that use that ref.
 - **Vite config.** `pyodide` is excluded from dependency pre-bundling (it loads its own files at runtime), and workers are built as ES modules.
 - **Deployment.** `wrangler.jsonc` serves `./dist` as static assets with SPA fallback; there is no Worker script.
@@ -36,6 +37,6 @@ There are no tests yet. Type checking happens only in `pnpm build` (`tsc -b`).
 ## Conventions
 
 - Import from `src` through the `@/` alias (`@/components/...`), with explicit `.ts`/`.tsx` extensions (`allowImportingTsExtensions`).
-- `verbatimModuleSyntax` and `erasableSyntaxOnly` are on: use `import type` for types, and no TS enums or namespaces. Enum-like values use the `as const` object + derived union type pattern (see `Status` in `App.tsx`).
+- `verbatimModuleSyntax` and `erasableSyntaxOnly` are on: use `import type` for types, and no TS enums or namespaces. Enum-like values use the `as const` object + derived union type pattern (see `OutputFormat` in `protocol.ts`).
 - Biome: 2-space indent, double quotes; `noExplicitAny` is an error. Run `pnpm format` before committing.
 - Styling is Bootstrap utility classes. `index.html` sets `data-bs-theme="auto"`, but Bootstrap's CSS only knows `light` and `dark`, so the page renders light until a color-mode script is added.
