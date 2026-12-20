@@ -5,12 +5,25 @@ import { PreviewCard } from "@/components/OperationUIs/ConvertUI/PreviewCard.tsx
 import { call, describeError } from "@/pyodide/client.ts";
 import { type OperationResult, OutputFormat } from "@/pyodide/protocol.ts";
 
-const OUTPUT_FORMATS: { value: OutputFormat; label: string }[] = [
-  { value: OutputFormat.Hex, label: "hex - just the hex`...` literal" },
-  { value: OutputFormat.Code, label: "code - a statement that plays the song" },
+const OUTPUT_FORMATS: {
+  value: OutputFormat;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: OutputFormat.Hex,
+    label: "hex",
+    description: "Just the hex`...` literal.",
+  },
+  {
+    value: OutputFormat.Code,
+    label: "code",
+    description: "A statement that plays the song.",
+  },
   {
     value: OutputFormat.CodeExtra,
-    label: "code_extra - constants for Song-Visualizer",
+    label: "code_extra",
+    description: "Constants for Song-Visualizer.",
   },
 ];
 
@@ -106,26 +119,6 @@ export function ConvertUI({ ready }: { ready: boolean }): React.ReactNode {
                   file.
                 </div>
               </div>
-              <div className="mt-3">
-                <label
-                  className="form-label"
-                  htmlFor="Convert-OutputFormat-Select"
-                >
-                  Output format
-                </label>
-                <select
-                  className="form-select"
-                  id="Convert-OutputFormat-Select"
-                  value={format}
-                  onChange={(e) => setFormat(e.target.value as OutputFormat)}
-                >
-                  {OUTPUT_FORMATS.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </div>
               <div className="form-check mt-3">
                 <input
                   className="form-check-input"
@@ -157,10 +150,22 @@ export function ConvertUI({ ready }: { ready: boolean }): React.ReactNode {
           <div className="card h-100">
             <div className="card-header d-flex justify-content-between align-items-center">
               <span>Output</span>
-              <span>
+              <span className="d-flex align-items-center gap-2">
+                <select
+                  className="form-select form-select-sm w-auto"
+                  aria-label="Output format"
+                  value={format}
+                  onChange={(e) => setFormat(e.target.value as OutputFormat)}
+                >
+                  {OUTPUT_FORMATS.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
                 <CopyButton
                   text={code}
-                  className="btn btn-sm btn-outline-secondary me-2"
+                  className="btn btn-sm btn-outline-secondary"
                   disabled={!result}
                 >
                   Copy all
@@ -202,6 +207,12 @@ export function ConvertUI({ ready }: { ready: boolean }): React.ReactNode {
                 value={code}
                 placeholder="Converted code will appear here. Paste it into a MakeCode Arcade project's JavaScript view."
               />
+              <div className="form-text">
+                {
+                  OUTPUT_FORMATS.find(({ value }) => value === format)
+                    ?.description
+                }
+              </div>
               {running && (
                 <progress
                   className="w-100 mt-3"
