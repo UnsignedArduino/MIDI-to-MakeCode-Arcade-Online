@@ -9,13 +9,39 @@ const TABS = [
   { id: "soundfont", label: "Render SoundFont", UI: SoundfontUI },
 ] as const;
 
+/** The index of the tab named by the URL hash (`#recover`), or 0 if none. */
+function tabFromHash(): number {
+  const id = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
+  return Math.max(
+    TABS.findIndex((tab) => tab.id === id),
+    0,
+  );
+}
+
 /**
  * Tabs for each operation. Every panel stays mounted, so switching tabs keeps
  * its inputs, results and any running operation.
+ *
+ * The current tab is mirrored in the URL hash (`#convert`, `#recover`,
+ * `#soundfont`), so a link with a hash opens that tab. Switching tabs replaces
+ * the history entry rather than adding one.
  */
 export function OperationTabs({ ready }: { ready: boolean }): React.ReactNode {
-  const [current, setCurrent] = React.useState(0);
+  const [current, setCurrentState] = React.useState(tabFromHash);
   const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+
+  React.useEffect(() => {
+    const onHashChange = () => setCurrentState(tabFromHash());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  function setCurrent(index: number) {
+    setCurrentState(index);
+    const url = new URL(window.location.href);
+    url.hash = TABS[index].id;
+    window.history.replaceState(window.history.state, "", url);
+  }
 
   function onKeyDown(e: React.KeyboardEvent) {
     const last = TABS.length - 1;
