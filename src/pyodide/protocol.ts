@@ -64,8 +64,18 @@ export type Operations = {
       format: SoundfontFormat;
       /** Render every Nth note and pitch-shift the others. Default: 1. */
       step?: number;
+      /** MIDI notes to map, e.g. "36-96" or "40,50-60". Default: 23-119. */
+      notes?: string;
+      /** Sample rate in Hz. Default: 22050. */
+      rate?: number;
+      /** Velocity layers per note, 1-127. Default: 1. */
+      velocityLayers?: number;
+      /** `music.volume()` to match, 0-255. Default: 128. */
+      volume?: number;
+      /** Skip incomplete or invalid instruments instead of failing. */
+      allowIncomplete?: boolean;
     };
-    result: { soundfont: Uint8Array };
+    result: { soundfont: Uint8Array<ArrayBuffer> };
   };
 };
 

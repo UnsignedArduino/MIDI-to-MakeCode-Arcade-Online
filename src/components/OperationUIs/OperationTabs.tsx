@@ -1,10 +1,12 @@
 import * as React from "react";
 import { ConvertUI } from "@/components/OperationUIs/ConvertUI/ConvertUI.tsx";
 import { RecoverUI } from "@/components/OperationUIs/RecoverUI.tsx";
+import { SoundfontUI } from "@/components/OperationUIs/SoundfontUI.tsx";
 
 const TABS = [
   { id: "convert", label: "Convert", UI: ConvertUI },
   { id: "recover", label: "Recover", UI: RecoverUI },
+  { id: "soundfont", label: "Render SoundFont", UI: SoundfontUI },
 ] as const;
 
 /**
