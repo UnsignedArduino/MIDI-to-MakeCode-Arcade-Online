@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Project
 
-A static website that runs [MIDI-to-MakeCode-Arcade](https://github.com/UnsignedArduino/MIDI-to-MakeCode-Arcade) (the `midi2mkcd` Python package) in the browser through Pyodide. MIDI to song conversion works; recovering MIDI files, rendering audio and building SoundFonts are in the worker protocol, but are stubs in `src/bridge.py` with no UI yet.
+A static website that runs [MIDI-to-MakeCode-Arcade](https://github.com/UnsignedArduino/MIDI-to-MakeCode-Arcade) (the `midi2mkcd` Python package) in the browser through Pyodide. MIDI to song conversion and recovering MIDI files from songs work; rendering audio and building SoundFonts are in the worker protocol, but are stubs in `src/bridge.py` with no UI yet.
 
 The Python library lives in the sibling repo (locally `E:\MIDI-to-MakeCode-Arcade`, with its own AGENTS.md). Parts of it already anticipate Pyodide: optional extras (`audio` = numpy + tqdm, `compress` = soundfile) are imported lazily and raise `MissingDependencyError` when missing; the library never prints and reports long work through a `progress(done, total)` callback; and `jobs=1` (the default) never starts a process pool, which is the only mode that works under Pyodide.
 

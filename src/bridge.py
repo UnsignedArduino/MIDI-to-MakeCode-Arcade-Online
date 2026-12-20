@@ -16,6 +16,7 @@ from collections.abc import Callable
 from typing import Any
 
 import midi2mkcd
+from midi2mkcd.song_to_midi import song_to_midi
 
 type Params = dict[str, Any]
 type Result = dict[str, Any]
@@ -33,7 +34,8 @@ def convert(params: Params, progress: Progress) -> Result:
 
 
 def recover_midi(params: Params, progress: Progress) -> Result:
-    raise NotImplementedError("Recovering a MIDI file isn't implemented yet")
+    midi = song_to_midi(params["song"], params.get("paramsYaml"), progress=progress)
+    return {"midi": midi}
 
 
 def render_audio(params: Params, progress: Progress) -> Result:

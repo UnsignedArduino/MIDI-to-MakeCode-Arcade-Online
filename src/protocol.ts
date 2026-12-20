@@ -46,7 +46,7 @@ export type Operations = {
   /** Turn converted code back into a MIDI file (lossy). */
   recoverMidi: {
     params: InstrumentParams & { song: string };
-    result: { midi: Uint8Array };
+    result: { midi: Uint8Array<ArrayBuffer> };
   };
   /** Render a MIDI file to audio, as the simulator plays it. */
   renderAudio: {

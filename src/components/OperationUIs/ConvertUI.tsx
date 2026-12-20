@@ -27,7 +27,7 @@ function describeError(err: unknown): string {
 }
 
 /** Converts a MIDI file to MakeCode Arcade code. */
-export function Convert({ ready }: { ready: boolean }): React.ReactNode {
+export function ConvertUI({ ready }: { ready: boolean }): React.ReactNode {
   const [midiFile, setMidiFile] = React.useState<File | null>(null);
   const [paramsFile, setParamsFile] = React.useState<File | null>(null);
   const [format, setFormat] = React.useState<OutputFormat>(OutputFormat.Hex);
@@ -140,14 +140,6 @@ export function Convert({ ready }: { ready: boolean }): React.ReactNode {
               {running ? "Converting..." : "Convert"}
             </button>
           </div>
-          {running && (
-            <progress
-              className="w-100 mt-3"
-              aria-label="Conversion progress"
-              value={convertState.done}
-              max={convertState.total}
-            />
-          )}
         </form>
       </div>
       <div className="card mb-3">
@@ -188,6 +180,14 @@ export function Convert({ ready }: { ready: boolean }): React.ReactNode {
             value={result?.code ?? ""}
             placeholder="Converted code will appear here. Paste it into a MakeCode Arcade project's JavaScript view."
           />
+          {running && (
+            <progress
+              className="w-100 mt-3"
+              aria-label="Conversion progress"
+              value={convertState.done}
+              max={convertState.total}
+            />
+          )}
         </div>
       </div>
     </>

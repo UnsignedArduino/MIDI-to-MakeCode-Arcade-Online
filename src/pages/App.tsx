@@ -1,6 +1,7 @@
 import * as React from "react";
-import { Convert } from "@/components/Convert.tsx";
 import { Link } from "@/components/Link.tsx";
+import { ConvertUI } from "@/components/OperationUIs/ConvertUI.tsx";
+import { RecoverUI } from "@/components/OperationUIs/Recover.tsx";
 import {
   type ConsoleHandle,
   PyodideConsole,
@@ -66,7 +67,8 @@ function App() {
           </div>
         )}
 
-        <Convert ready={status.state === "ready"} />
+        <ConvertUI ready={status.state === "ready"} />
+        <RecoverUI ready={status.state === "ready"} />
         <div className="card mb-3">
           <div className="card-header d-flex justify-content-between align-items-center">
             <span>Console (Pyodide stdout + stderr)</span>
