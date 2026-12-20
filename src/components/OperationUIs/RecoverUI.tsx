@@ -1,9 +1,9 @@
 import * as React from "react";
-import { DownloadButton } from "@/components/DownloadButton.tsx";
-import { PasteButton } from "@/components/PasteButton.tsx";
-import { UploadButton } from "@/components/UploadButton.tsx";
-import type { OperationResult } from "@/protocol.ts";
-import { call, describeError } from "@/pyodideWorker.ts";
+import { DownloadButton } from "@/components/Buttons/DownloadButton.tsx";
+import { PasteButton } from "@/components/Buttons/PasteButton.tsx";
+import { UploadButton } from "@/components/Buttons/UploadButton.tsx";
+import { call, describeError } from "@/pyodide/client.ts";
+import type { OperationResult } from "@/pyodide/protocol.ts";
 
 type RecoverState =
   | { state: "idle" }

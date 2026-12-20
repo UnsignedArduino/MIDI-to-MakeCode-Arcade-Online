@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { CopyButton } from "@/components/CopyButton.tsx";
+import { CopyButton } from "@/components/Buttons/CopyButton.tsx";
 import type { ConsoleHandle } from "@/components/PyodideConsole/Console.tsx";
 
 type ConsoleRef = React.RefObject<ConsoleHandle | null>;

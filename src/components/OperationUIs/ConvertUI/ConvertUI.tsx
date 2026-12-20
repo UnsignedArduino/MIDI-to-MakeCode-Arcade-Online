@@ -1,9 +1,9 @@
 import * as React from "react";
-import { CopyButton } from "@/components/CopyButton.tsx";
-import { DownloadButton } from "@/components/DownloadButton.tsx";
-import { PreviewCard } from "@/components/PreviewCard.tsx";
-import { type OperationResult, OutputFormat } from "@/protocol.ts";
-import { call, describeError } from "@/pyodideWorker.ts";
+import { CopyButton } from "@/components/Buttons/CopyButton.tsx";
+import { DownloadButton } from "@/components/Buttons/DownloadButton.tsx";
+import { PreviewCard } from "@/components/OperationUIs/ConvertUI/PreviewCard.tsx";
+import { call, describeError } from "@/pyodide/client.ts";
+import { type OperationResult, OutputFormat } from "@/pyodide/protocol.ts";
 
 const OUTPUT_FORMATS: { value: OutputFormat; label: string }[] = [
   { value: OutputFormat.Hex, label: "hex - just the hex`...` literal" },

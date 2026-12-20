@@ -1,8 +1,8 @@
 import * as React from "react";
-import { DownloadButton } from "@/components/DownloadButton.tsx";
-import { Visualizer } from "@/components/Visualizer.tsx";
-import { AudioFormat, type OutputFormat } from "@/protocol.ts";
-import { call, describeError } from "@/pyodideWorker.ts";
+import { DownloadButton } from "@/components/Buttons/DownloadButton.tsx";
+import { Visualizer } from "@/components/OperationUIs/ConvertUI/Visualizer.tsx";
+import { call, describeError } from "@/pyodide/client.ts";
+import { AudioFormat, type OutputFormat } from "@/pyodide/protocol.ts";
 
 const AUDIO_FORMATS: { value: AudioFormat; label: string; mime: string }[] = [
   { value: AudioFormat.Wav, label: "WAV", mime: "audio/wav" },

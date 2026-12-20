@@ -2,7 +2,7 @@
  * Messages between the website and the Pyodide worker.
  *
  * To add an operation, add it to `Operations` here, to `OPERATION_PACKAGES` in
- * `pyodide.worker.ts`, and to `OPERATIONS` in `bridge.py`. The shapes here must
+ * `worker.ts`, and to `OPERATIONS` in `bridge.py`. The shapes here must
  * match what `bridge.py` reads and returns.
  */
 

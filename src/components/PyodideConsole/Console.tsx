@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { ConsoleStream } from "@/protocol.ts";
+import type { ConsoleStream } from "@/pyodide/protocol.ts";
 
 export type ConsoleHandle = {
   /** Write raw text to the console, interpreting \n, \r and \b like a terminal. */

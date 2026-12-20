@@ -1,11 +1,11 @@
 import * as React from "react";
-import { CopyButton } from "@/components/CopyButton.tsx";
+import { CopyButton } from "@/components/Buttons/CopyButton.tsx";
 import { Link } from "@/components/Link.tsx";
 import {
   MAKECODE_EMBED_URL,
   playInVisualizer,
   VISUALIZER_REPO_URL,
-} from "@/makecode.ts";
+} from "@/lib/makecode.ts";
 
 type VisualizerState =
   | { state: "loading" }

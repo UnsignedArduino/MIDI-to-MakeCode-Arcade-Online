@@ -1,7 +1,7 @@
 """
 The Python side of the worker: one function per operation in `protocol.ts`.
 
-`pyodide.worker.ts` writes this file into Pyodide's file system, imports it and
+`worker.ts` writes this file into Pyodide's file system, imports it and
 calls `run`. Each operation takes its params as a dict (keys as in `protocol.ts`)
 and a progress callback, and returns its result as a dict.
 

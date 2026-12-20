@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link } from "@/components/Link.tsx";
-import { OperationTabs } from "@/components/OperationTabs.tsx";
+import { OperationTabs } from "@/components/OperationUIs/OperationTabs.tsx";
 import {
   type ConsoleHandle,
   PyodideConsole,
@@ -13,7 +13,7 @@ import {
   getWorkerStatus,
   subscribeToOutput,
   subscribeToWorkerStatus,
-} from "@/pyodideWorker.ts";
+} from "@/pyodide/client.ts";
 
 function App() {
   const status = React.useSyncExternalStore(

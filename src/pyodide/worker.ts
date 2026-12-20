@@ -1,6 +1,6 @@
 import { loadPyodide, version } from "pyodide";
 import type { PyCallable, PyDict } from "pyodide/ffi";
-import bridgeSource from "@/bridge.py?raw";
+import bridgeSource from "@/pyodide/bridge.py?raw";
 import {
   type ConsoleStream,
   ErrorKind,
@@ -8,7 +8,7 @@ import {
   type OperationResult,
   type RequestMessage,
   type WorkerMessage,
-} from "@/protocol.ts";
+} from "@/pyodide/protocol.ts";
 
 const MIDI2MKCD_VERSION = "0.2.0";
 

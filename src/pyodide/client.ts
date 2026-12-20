@@ -6,7 +6,7 @@ import {
   type OperationResult,
   type RequestMessage,
   type WorkerMessage,
-} from "@/protocol.ts";
+} from "@/pyodide/protocol.ts";
 
 /** Whether the worker has loaded Python and midi2mkcd. */
 export type WorkerStatus =
@@ -44,7 +44,7 @@ type PendingCall = {
 
 type OutputListener = (text: string, stream: ConsoleStream) => void;
 
-const worker = new Worker(new URL("./pyodide.worker.ts", import.meta.url), {
+const worker = new Worker(new URL("./worker.ts", import.meta.url), {
   type: "module",
 });
 
