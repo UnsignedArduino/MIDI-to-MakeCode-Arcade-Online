@@ -15,7 +15,7 @@ export const VISUALIZER_REPO_URL =
   "https://github.com/UnsignedArduino/Song-Visualizer";
 // Pinned, because the editor doesn't tell us when a project fails to compile.
 // When updating this, check that the visualizer still plays.
-const VISUALIZER_COMMIT = "5eb4989537691189b524e5efa3c68d0371ccc4e6";
+const VISUALIZER_COMMIT = "4bc2408e5fba01042abb0dfe374c4f43e77bdbe8";
 const VISUALIZER_FILES_URL = `https://raw.githubusercontent.com/UnsignedArduino/Song-Visualizer/${VISUALIZER_COMMIT}/`;
 
 // How many characters of the title fit beside the song's clock
