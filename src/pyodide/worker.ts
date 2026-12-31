@@ -10,7 +10,7 @@ import {
   type WorkerMessage,
 } from "@/pyodide/protocol.ts";
 
-const MIDI2MKCD_VERSION = "0.2.0";
+const MIDI2MKCD_VERSION = "0.2.1";
 
 // Pyodide packages to load the first time an operation needs them, on top of
 // what midi2mkcd itself depends on.
